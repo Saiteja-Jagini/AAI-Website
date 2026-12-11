@@ -176,3 +176,7 @@ Palette1 now mounts `components/nano/ApproachShowcase.tsx` / `ApproachShowcase.c
 ## Motion polish
 
 Palette1 uses shared frame-rate-independent scroll easing in HeroStory, IntroPrinciples and ApproachShowcase. ApproachShowcase now holds all three cards inside one sticky stage, with reading distance on the outer track instead of visible card gaps. ThemeCord uses an SVG spring cord and a View Transition circular reveal from the bead, with a reduced-motion/unsupported-browser fallback. Finale enables the liquid lens and optional logo reveal only for Palette1; `logoReveal` on GlassCursor independently disables that experiment. No animation dependency was added.
+
+## Section transfer and phrase motion (2026-12-11)
+
+On `version_teja`, Palette1's "Three ways to build with us" now uses the existing `OfferShowcase` cards that Palette3 uses. Its industries section uses the moving `IndustryGallery` and the nine images and credits from main, while retaining the current Palette1 heading treatment and contact callout. Palette3's own section composition and other main-branch changes were not transferred. `ReactiveText` now bends the highlighted hero and industries phrases into a spring-driven arc on pointer hover, returning them to a straight line on exit; touch and reduced-motion environments remain static.

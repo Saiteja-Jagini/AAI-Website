@@ -5,7 +5,6 @@ import { IntroShowcase } from "@/components/version2/sections/IntroShowcase";
 import { Approach } from "@/components/version2/sections/Approach";
 import { ApproachJourney } from "@/components/version2/sections/ApproachJourney";
 import { Offer } from "@/components/version2/sections/Offer";
-import { OfferRows } from "@/components/version2/sections/OfferRows";
 import { Faq } from "@/components/version2/sections/Faq";
 import { OfferShowcase } from "@/components/version2/sections/OfferShowcase";
 import { Industries } from "@/components/version2/sections/Industries";
@@ -22,8 +21,8 @@ export function HomeSections({ orbit = false, nanobots = false }: { orbit?: bool
       {orbit ? <HeroCore nanobots={nanobots} /> : <About />}
       {nanobots ? <IntroPrinciples /> : orbit ? <IntroShowcase /> : <Intro />}
       {nanobots ? <ApproachShowcase /> : orbit ? <ApproachJourney /> : <Approach />}
-      {orbit ? (nanobots ? <OfferRows /> : <OfferShowcase />) : <Offer />}
-      <Industries orbit={orbit} />
+      {orbit ? <OfferShowcase /> : <Offer />}
+      <Industries orbit={orbit} gallery={nanobots} />
       {orbit ? (
         <>
           {nanobots && <Faq />}

@@ -11,7 +11,7 @@
   display: inline-block;
   will-change: transform;
   transform-origin: center;
-  transition: transform 0.05s ease-out;
+  backface-visibility: hidden;
 }
 
 /* Preserve spaces */
