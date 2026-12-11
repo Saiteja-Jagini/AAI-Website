@@ -1,7 +1,7 @@
 /**
  * Canvas animation for the Palette3 hero. A few hundred points in 3D tell the
  * story in three shapes: scattered (a drifting cloud), connected (an orbiting
- * globe) and working (an ordered, layered system). Palette1 labels orbit the globe, with connections only in the stack.
+ * globe) and working (an ordered, layered system). Palette1 labels orbit the globe.
  */
 
 import { drawHeroIcon } from "./hero-icons";
@@ -33,15 +33,20 @@ function globe(count: number): Point[] {
   });
 }
 
-/** Four square layers, stacked. */
-function layers(count: number): Point[] {
+/** Four evenly filled plates, stacked. */
+function layers(count: number, evenPlates = false): Point[] {
   const perLayer = Math.ceil(count / 4);
   const side = Math.ceil(Math.sqrt(perLayer));
+  let rows = Math.floor(Math.sqrt(perLayer));
+  while (rows > 1 && perLayer % rows !== 0) rows--;
+  const columns = perLayer / rows;
   return Array.from({ length: count }, (_, i) => {
     const layer = Math.floor(i / perLayer);
     const at = i % perLayer;
-    const x = ((at % side) / (side - 1) - 0.5) * 1.6;
-    const z = (Math.floor(at / side) / (side - 1) - 0.5) * 1.6;
+    const across = evenPlates ? columns : side;
+    const deep = evenPlates ? rows : side;
+    const x = ((at % across) / (across - 1) - 0.5) * 1.6;
+    const z = (Math.floor(at / across) / Math.max(1, deep - 1) - 0.5) * 1.6;
     return [x, (layer / 3 - 0.5) * 1.35, z];
   });
 }
@@ -201,7 +206,14 @@ export function startIntelligenceCore(canvas: HTMLCanvasElement, tags: readonly 
       const dx = flat.x - pointer.x;
       const dy = flat.y - pointer.y;
       const distance = Math.hypot(dx, dy);
-      if ((!nanobots || stage !== 1) && distance < 100 && distance > 0) {
+      if (nanobots && stage === 1 && distance < 105) {
+        // Scatter only nearby sphere dots. Independent directions avoid a ring-shaped hole.
+        const influence = (1 - distance / 105) ** 2;
+        const angle = random(i + 5100) * Math.PI * 2;
+        const scatter = influence * (22 + random(i + 6100) * 42);
+        flat.x += Math.cos(angle) * scatter;
+        flat.y += Math.sin(angle) * scatter;
+      } else if (distance < 100 && distance > 0) {
         const push = (1 - distance / 100) ** 2 * 38;
         flat.x += (dx / distance) * push;
         flat.y += (dy / distance) * push;
@@ -221,7 +233,7 @@ export function startIntelligenceCore(canvas: HTMLCanvasElement, tags: readonly 
     links.forEach((set, shape) => {
       strength[shape] += ((shape === stage ? 1 : 0) - strength[shape]) * (still ? 1 : Math.min(1, elapsed * (shape === stage ? 1.3 : 6)));
       if (Math.abs((shape === stage ? 1 : 0) - strength[shape]) < 0.001) strength[shape] = shape === stage ? 1 : 0;
-      if (strength[shape] < 0.02 || (nanobots && (stage !== 2 || shape !== 2))) return;
+      if (strength[shape] < 0.02 || nanobots) return;
       context.strokeStyle = accent;
       context.lineWidth = 1;
       for (const [a, b] of set) {
@@ -256,8 +268,12 @@ export function startIntelligenceCore(canvas: HTMLCanvasElement, tags: readonly 
       context.globalAlpha = Math.min(1, Math.max(0.15, (point.depth - 0.65) * 1.7));
       if (nanobots) {
         context.fillStyle = i % 7 === 0 ? accent : text;
-        const size = Math.max(0.7, 1.45 * point.depth);
-        context.fillRect(point.x - size / 2, point.y - size / 2, size, size);
+        const size = Math.max(0.7, (stage === 2 ? 2.1 : 1.45) * point.depth);
+        if (stage === 2) {
+          context.beginPath();
+          context.arc(point.x, point.y, size / 2, 0, Math.PI * 2);
+          context.fill();
+        } else context.fillRect(point.x - size / 2, point.y - size / 2, size, size);
         return;
       }
       context.fillStyle = i % 11 === 0 ? gold : stage === 0 && i % 3 ? soft : accent;
@@ -310,7 +326,7 @@ export function startIntelligenceCore(canvas: HTMLCanvasElement, tags: readonly 
       }
       context.globalAlpha = shown * 0.55;
       context.strokeStyle = accent;
-      if (!nanobots || stage === 2) {
+      if (!nanobots) {
         context.beginPath();
         context.moveTo(x + box / 2, y);
         context.lineTo(anchor.x, anchor.y);
@@ -355,9 +371,9 @@ export function startIntelligenceCore(canvas: HTMLCanvasElement, tags: readonly 
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     const count = nanobots ? (width < 700 ? 800 : 1200) : width < 700 ? 240 : 440;
     if (count !== now.length) {
-      shapes = [scattered(count), globe(count), layers(count)];
+      shapes = [scattered(count), globe(count), layers(count, nanobots)];
       links = nanobots
-        ? [[], [], neighbours(shapes[2], 2)]
+        ? [[], [], []]
         : [neighbours(shapes[0], 1).filter((_, i) => i % 3 === 0), neighbours(shapes[1], 3), neighbours(shapes[2], 2)];
       now = shapes[0].map((point) => [...point] as Point);
       screen = [];
@@ -369,6 +385,7 @@ export function startIntelligenceCore(canvas: HTMLCanvasElement, tags: readonly 
     const box = canvas.getBoundingClientRect();
     pointer.x = event.clientX - (opening?.bounds.getBoundingClientRect().left ?? box.left);
     pointer.y = event.clientY - (opening?.bounds.getBoundingClientRect().top ?? box.top);
+    if (still && visible && nanobots && stage > 0) draw(0);
   };
 
   const sizes = new ResizeObserver(resize);

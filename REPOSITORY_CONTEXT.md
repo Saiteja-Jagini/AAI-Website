@@ -180,3 +180,5 @@ Palette1 uses shared frame-rate-independent scroll easing in HeroStory, IntroPri
 ## Section transfer and phrase motion (2026-12-11)
 
 On `version_teja`, Palette1's "Three ways to build with us" now uses the existing `OfferShowcase` cards that Palette3 uses. Its industries section uses the moving `IndustryGallery` and the nine images and credits from main, while retaining the current Palette1 heading treatment and contact callout. Palette3's own section composition and other main-branch changes were not transferred. `ReactiveText` now bends the highlighted hero and industries phrases into a spring-driven arc on pointer hover, returning them to a straight line on exit; touch and reduced-motion environments remain static.
+
+Palette1's second hero chapter keeps its sphere shape and disperses only dots near the pointer in varied directions, without opening a circular gap. The third chapter renders four evenly filled plate layers as separate round dots, with its mesh and label connector lines removed. Palette3 retains its existing particle shapes and links.
